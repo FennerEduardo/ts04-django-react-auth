@@ -10,8 +10,17 @@ from typing import Callable
 
 from app.runtime.broker import DEFAULT_TOPOLOGY, connect_broker
 from app.runtime.outbox_relay import OutboxRelay
+from app.runtime.schema import migrate
 
 log = logging.getLogger(__name__)
+
+
+def migrate_on_start() -> None:
+    """Creates the kernel's tables when a process starts (idempotent, serialized across replicas).
+    GHK_MIGRATE=false when a migration job owns the schema."""
+    dsn = os.environ.get("DATABASE_URL")
+    if dsn and os.environ.get("GHK_MIGRATE", "true") != "false":
+        migrate(dsn)
 
 
 def start_outbox_relay(dsn: str, interval: float = 1) -> Callable[[], None]:

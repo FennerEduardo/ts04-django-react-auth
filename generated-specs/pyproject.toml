@@ -14,7 +14,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = [
-    "pytest>=8.3",
+    "pytest>=8.3,<9.2",
     "pytest-django>=4.9",
     "pytest-bdd>=7.3",
 ]

@@ -1,6 +1,6 @@
 {
   "version": "2",
-  "cliVersion": "3.2.1",
+  "cliVersion": "3.2.2",
   "features": {
     "features/django_drf_transaction.feature": {
       "checksum": "2987315080e23455e46bdc52bca2d79f904be14100cc1daa3e9dc024e4f2161a",
@@ -10,7 +10,7 @@
         "openapi.json": "3fedf1b69f4408adfafdaaa6131e025123db2725e806818b81e4def8e903b745",
         "contracts/django-drf-transaction/asyncapi.json": "0a7ba301d343d08bfea283d376aa2913cabed3fbc8d7aaad0e5473b95446d056",
         "asyncapi.json": "856b8d01af49f4644a12c2d6cab3f1a23b1d2fd03a7146b7b6c3ff4614930cdc",
-        "autenticacionjwtyserializaciontransaccionalendjangorestframework.contract.py": "460e34069a8177f58310d150fccb51efff834b6ccd733b56705d2a4ef326c890"
+        "autenticacionjwtyserializaciontransaccionalendjangorestframework.contract.py": "39a655df83a194cd4fa24e4eb05cc9985a954f8672963d885602ad4ff021a918"
       }
     }
   },
@@ -200,9 +200,9 @@
     {
       "filePath": "autenticacionjwtyserializaciontransaccionalendjangorestframework.contract.py",
       "type": "contract",
-      "checksum": "460e34069a8177f58310d150fccb51efff834b6ccd733b56705d2a4ef326c890",
+      "checksum": "39a655df83a194cd4fa24e4eb05cc9985a954f8672963d885602ad4ff021a918",
       "feature": "features/django_drf_transaction.feature",
-      "generatedAt": "2026-10-25T05:10:01.943Z"
+      "generatedAt": "2026-10-30T20:48:02.094Z"
     },
     {
       "filePath": "config/__init__.py",
@@ -417,9 +417,9 @@
     {
       "filePath": "pyproject.toml",
       "type": "test",
-      "checksum": "906e836c6254e0da0e527a8cd34ced238df4c8547fcaace3b004f773784d84ab",
+      "checksum": "b8a54fa5d4cf4bc5782ee3fd1fd498a6cd836c86695ad54e3a323f93bbc27287",
       "feature": "features/django_drf_transaction.feature",
-      "generatedAt": "2026-10-25T05:10:01.943Z"
+      "generatedAt": "2026-10-31T00:09:24.081Z"
     },
     {
       "filePath": "seed.sql",

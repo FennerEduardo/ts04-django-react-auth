@@ -5,7 +5,7 @@
     "language": "python",
     "framework": "django",
     "orm": "sqlalchemy",
-    "database": "mysql",
+    "database": "postgresql",
     "validation": "pydantic",
     "auth": "jwt-bcrypt",
     "messaging": "none",

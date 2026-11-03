@@ -1,6 +1,6 @@
 {
   "version": "2",
-  "cliVersion": "3.2.2",
+  "cliVersion": "3.3.0",
   "features": {
     "features/django_drf_transaction.feature": {
       "checksum": "2987315080e23455e46bdc52bca2d79f904be14100cc1daa3e9dc024e4f2161a",
@@ -10,7 +10,7 @@
         "openapi.json": "3fedf1b69f4408adfafdaaa6131e025123db2725e806818b81e4def8e903b745",
         "contracts/django-drf-transaction/asyncapi.json": "0a7ba301d343d08bfea283d376aa2913cabed3fbc8d7aaad0e5473b95446d056",
         "asyncapi.json": "856b8d01af49f4644a12c2d6cab3f1a23b1d2fd03a7146b7b6c3ff4614930cdc",
-        "autenticacionjwtyserializaciontransaccionalendjangorestframework.contract.py": "39a655df83a194cd4fa24e4eb05cc9985a954f8672963d885602ad4ff021a918"
+        "autenticacionjwtyserializaciontransaccionalendjangorestframework.contract.py": "f9217aa7ffd373ab90413b5be416a09c7e591f8f71fec05925d9c47fcbf74854"
       }
     }
   },
@@ -25,9 +25,9 @@
     {
       "filePath": ".env.example",
       "type": "config",
-      "checksum": "1ac7c5749454bec37b5a1c76878efef5dca92c547385274d14a68a23923afc90",
+      "checksum": "4262a6d9b32005b320ab0888cf00f45002d2f198ad4c917451d68bc926e6c528",
       "feature": "features/django_drf_transaction.feature",
-      "generatedAt": "2026-10-25T05:10:01.943Z"
+      "generatedAt": "2026-11-03T13:48:33.981Z"
     },
     {
       "filePath": "ADR-001-architecture-decisions.md",
@@ -200,9 +200,9 @@
     {
       "filePath": "autenticacionjwtyserializaciontransaccionalendjangorestframework.contract.py",
       "type": "contract",
-      "checksum": "39a655df83a194cd4fa24e4eb05cc9985a954f8672963d885602ad4ff021a918",
+      "checksum": "f9217aa7ffd373ab90413b5be416a09c7e591f8f71fec05925d9c47fcbf74854",
       "feature": "features/django_drf_transaction.feature",
-      "generatedAt": "2026-10-30T20:48:02.094Z"
+      "generatedAt": "2026-11-03T13:48:33.981Z"
     },
     {
       "filePath": "config/__init__.py",
@@ -256,9 +256,9 @@
     {
       "filePath": "docker-compose.yml",
       "type": "config",
-      "checksum": "9d0fc7922fe66b87b969438ddc6f30f0554226262e6ac1566535596393ae7220",
+      "checksum": "c172c3900c301fc37fbfdb1174792553094994c39fdf486fe3c9a175b4b7e9b5",
       "feature": "features/django_drf_transaction.feature",
-      "generatedAt": "2026-10-25T05:10:01.943Z"
+      "generatedAt": "2026-11-03T13:48:33.981Z"
     },
     {
       "filePath": "Dockerfile",
@@ -417,9 +417,9 @@
     {
       "filePath": "pyproject.toml",
       "type": "test",
-      "checksum": "b8a54fa5d4cf4bc5782ee3fd1fd498a6cd836c86695ad54e3a323f93bbc27287",
+      "checksum": "3726c3ded764cdbf26f12a6c9c7e602fbefc283e7c060e9f9eaea42bf043039b",
       "feature": "features/django_drf_transaction.feature",
-      "generatedAt": "2026-10-31T00:09:24.081Z"
+      "generatedAt": "2026-11-03T13:48:33.981Z"
     },
     {
       "filePath": "seed.sql",

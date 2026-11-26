@@ -1,13 +1,21 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { CommandName, CommandResult, createAutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkClient, AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkClient } from '../api/autenticacion-jwt-y-serializacion-transaccional-en-django-rest-framework-client';
+import { CommandName, CommandResult, createAutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkClient, AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkClient, AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkItem, Page } from '../api/autenticacion-jwt-y-serializacion-transaccional-en-django-rest-framework-client';
 
 export interface AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkState {
   events: CommandResult[];
+  items: AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkItem[];
+  total: number;
   status: 'idle' | 'loading' | 'failed';
   error: string | null;
 }
 
-const initialState: AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkState = { events: [], status: 'idle', error: null };
+const initialState: AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkState = { events: [], items: [], total: 0, status: 'idle', error: null };
+
+/** Reads the tenant's Autenticación JWT y Serialización Transaccional en Django REST Framework aggregates (the List query). */
+export const loadAutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkItems = createAsyncThunk<Page<AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkItem>, Record<string, string> | undefined, { extra: { clients: { autenticacionJwtYSerializacionTransaccionalEnDjangoRestFramework: AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkClient } } }>(
+  'autenticacionJwtYSerializacionTransaccionalEnDjangoRestFramework/load',
+  (filters, { extra }) => extra.clients.autenticacionJwtYSerializacionTransaccionalEnDjangoRestFramework.list(filters ?? {})
+);
 
 export interface ExecuteArgs {
   id: string;
@@ -36,6 +44,13 @@ const autenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkSlice = cr
       })
       .addCase(executeCommand.rejected, (state, action) => {
         state.status = 'failed';
+        state.error = action.error.message ?? 'Request failed';
+      })
+      .addCase(loadAutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkItems.fulfilled, (state, action) => {
+        state.items = action.payload.items;
+        state.total = action.payload.total;
+      })
+      .addCase(loadAutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkItems.rejected, (state, action) => {
         state.error = action.error.message ?? 'Request failed';
       });
   }

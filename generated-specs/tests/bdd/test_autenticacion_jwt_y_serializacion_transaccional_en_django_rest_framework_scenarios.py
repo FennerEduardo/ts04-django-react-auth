@@ -3,7 +3,7 @@
 Every scenario in the feature runs as a test. Steps are pending: they skip until implemented.
 """
 import pytest
-from pytest_bdd import given, scenarios, then, when
+from pytest_bdd import given, parsers, scenarios, then, when
 
 from app.domain import AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkAggregate
 

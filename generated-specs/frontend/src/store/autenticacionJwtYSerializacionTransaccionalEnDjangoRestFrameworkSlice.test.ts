@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createAppStore } from './store';
-import { executeCommand } from './autenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkSlice';
+import { executeCommand, loadAutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkItems } from './autenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkSlice';
 import type { AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkClient } from '../api/autenticacion-jwt-y-serializacion-transaccional-en-django-rest-framework-client';
 
 describe('autenticacionJwtYSerializacionTransaccionalEnDjangoRestFramework slice', () => {
@@ -11,7 +11,17 @@ describe('autenticacionJwtYSerializacionTransaccionalEnDjangoRestFramework slice
 
     await store.dispatch(executeCommand({ id: 'agg-1', command: 'process_autenticacion_jwt_y_serializacion_transaccional_en_django_rest_framework' }));
 
-    expect(store.getState().autenticacionJwtYSerializacionTransaccionalEnDjangoRestFramework).toEqual({ events: [result], status: 'idle', error: null });
+    expect(store.getState().autenticacionJwtYSerializacionTransaccionalEnDjangoRestFramework).toEqual({ events: [result], items: [], total: 0, status: 'idle', error: null });
+  });
+
+  it('loads the items the API reads', async () => {
+    const client = { list: vi.fn().mockResolvedValue({ items: [{ id: 'agg-1', state: 'PENDING', version: 1 }], page: 1, size: 20, total: 1 }) } as unknown as AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkClient;
+    const store = createAppStore({ autenticacionJwtYSerializacionTransaccionalEnDjangoRestFramework: client });
+
+    await store.dispatch(loadAutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkItems());
+
+    expect(store.getState().autenticacionJwtYSerializacionTransaccionalEnDjangoRestFramework.items.map(i => i.id)).toEqual(['agg-1']);
+    expect(store.getState().autenticacionJwtYSerializacionTransaccionalEnDjangoRestFramework.total).toBe(1);
   });
 
   it('keeps the error message when the command fails', async () => {

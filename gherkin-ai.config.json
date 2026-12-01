@@ -1,4 +1,5 @@
 {
+  "$schema": "https://unpkg.com/gherkin-ai/schemas/config.schema.json",
   "projectName": "django-react-auth",
   "architecture": "monolith",
   "stack": {

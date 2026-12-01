@@ -9,11 +9,11 @@ Project requiring structured implementation matching Gherkin specification.
 ## Decisions
 - **Architecture Style**: Monolith Architecture (MVC / Monolithic) (monolith)
 - **Primary Backend Language**: python
-- **Backend Framework**: django (Python 3.11+)
-- **ORM / Persistence**: sqlalchemy (SQLAlchemy^2.0.0)
-- **Validation**: pydantic (pydantic^2.6.0)
+- **Backend Framework**: django (Python 3.14+)
+- **ORM / Persistence**: sqlalchemy (SQLAlchemy>=2.0)
+- **Validation**: pydantic (pydantic>=2.7)
 - **Authentication**: jwt-bcrypt (bcrypt cost factor 12, JWT TTL 3600s)
-- **Backend Testing Framework**: pytest (pytest^8.0.0, pytest-asyncio)
+- **Backend Testing Framework**: pytest (pytest>=8.3, pytest-asyncio)
 - **Frontend Framework**: react
 - **Frontend Language**: javascript
 - **Frontend Bundler**: vite

@@ -11,7 +11,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
 from app.auth import tenant_from_authorization
-from app.domain import DomainValidationError
+from app.domain import DomainValidationError, UnknownCommandError
 from app.runtime.command_service import CommandService
 
 STATUS = {"created": 202, "replayed": 200, "in-progress": 409}
@@ -45,6 +45,8 @@ def execute(request, aggregate_id: str, command: str, aggregate_type: str = "Aut
         result = command_service().handle(tenant, aggregate_id, command, payload if isinstance(payload, dict) else {},
                                           request.headers.get("Idempotency-Key"), request.headers.get("traceparent"),
                                           aggregate_type=aggregate_type)
+    except UnknownCommandError as err:
+        return JsonResponse({"detail": str(err)}, status=404)
     except DomainValidationError as err:
         return JsonResponse({"detail": str(err)}, status=422)
     return JsonResponse(asdict(result), status=STATUS.get(result.status, 200))

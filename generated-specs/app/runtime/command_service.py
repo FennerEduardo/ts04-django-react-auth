@@ -11,7 +11,7 @@ import psycopg
 from opentelemetry import trace
 from opentelemetry.trace import SpanKind, Status, StatusCode
 
-from app.domain import DomainValidationError, AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkAggregate, AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkCommand, AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkState
+from app.domain import DomainValidationError, UnknownCommandError, AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkAggregate, AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkCommand, AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFrameworkState
 from .schema import schema_name
 from .telemetry import context_from, traceparent_of, tracer
 
@@ -57,6 +57,9 @@ class CommandService:
         aggregate_type = aggregate_type or DEFAULT_AGGREGATE
         if aggregate_type not in AGGREGATES:
             raise DomainValidationError(f"Unknown aggregate type {aggregate_type}")
+        # 3.8.0 S-07: an Idempotency-Key replays only the same command on the same aggregate.
+        if idempotency_key:
+            idempotency_key = f"{aggregate_type}|{aggregate_id}|{command}|{idempotency_key}"
         parent = context_from(traceparent)
         with tracer().start_as_current_span(f"{aggregate_type}.{command}", context=parent, kind=SpanKind.INTERNAL,
                                             attributes={"tenant.id": tenant_id, "aggregate.id": aggregate_id}) as span:
@@ -84,7 +87,7 @@ class CommandService:
             aggregate = cls.restore(aggregate_id, state_cls(row[0]), int(row[1])) if row else cls(aggregate_id)
             handler = commands.get(command)
             if handler is None:
-                raise DomainValidationError(f"Unknown command {command}")
+                raise UnknownCommandError(f"Unknown command {command}")
             event = handler(aggregate, command_cls(aggregate_id, payload))
             conn.execute(
                 f"INSERT INTO {s}.ghk_aggregates (tenant_id, aggregate_type, id, state, version) VALUES (%s, %s, %s, %s, %s) "

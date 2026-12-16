@@ -1,4 +1,5 @@
 {
+  "$schema": "https://unpkg.com/gherkin-ai@3.8/schemas/state/inventory.schema.json",
   "version": "2",
   "cliVersion": "3.8.0",
   "features": {
@@ -18,9 +19,9 @@
     {
       "filePath": ".dockerignore",
       "type": "test",
-      "checksum": "cc318b545956acb6964e3710f3d273b7382d9af460e38477ac34661d4f4cdc68",
+      "checksum": "63622f2e971d5c65cea93c309bd17336dace33b610ffd065a3ba2fd289ee2254",
       "feature": "features/django_drf_transaction.feature",
-      "generatedAt": "2026-10-25T05:10:01.943Z"
+      "generatedAt": "2026-12-16T03:43:48.693Z"
     },
     {
       "filePath": ".env.example",
@@ -53,9 +54,9 @@
     {
       "filePath": "app/auth.py",
       "type": "test",
-      "checksum": "62f25b0d21fb72e6ef267b34de8396093a11257b9392d0875cf54e307ed82684",
+      "checksum": "5610ec9fdafef7079266d3be5bb265e90a6bc0fb961703bdd4653d4373e5b4f9",
       "feature": "features/django_drf_transaction.feature",
-      "generatedAt": "2026-10-25T05:10:01.943Z"
+      "generatedAt": "2026-12-16T03:43:48.693Z"
     },
     {
       "filePath": "app/domain/__init__.py",
@@ -410,9 +411,9 @@
     {
       "filePath": "prompts/django-drf-transaction/brief.md",
       "type": "prompt",
-      "checksum": "b9810031be043252cca9dac7c1c75abb355fa21968bb13bdae9cb67e074e914e",
+      "checksum": "f0d1843989957cbd2d919f4b653c518c90dbf925a5ec2cb549712d106e9316fe",
       "feature": "features/django_drf_transaction.feature",
-      "generatedAt": "2026-12-11T01:42:18.692Z"
+      "generatedAt": "2026-12-16T03:43:48.693Z"
     },
     {
       "filePath": "pyproject.toml",
@@ -431,9 +432,9 @@
     {
       "filePath": "tests/bdd/test_autenticacion_jwt_y_serializacion_transaccional_en_django_rest_framework_scenarios.py",
       "type": "test",
-      "checksum": "1b516abf814aafddca36ad11e611fccd40fdf10755179570991618e6095b0fc8",
+      "checksum": "4d1afd22dfa994736ce21204a1197a7db318e0c69acdc69a50cb5eb26a0d6cce",
       "feature": "features/django_drf_transaction.feature",
-      "generatedAt": "2026-11-26T12:42:15.527Z"
+      "generatedAt": "2026-12-16T03:43:48.693Z"
     },
     {
       "filePath": "tests/integration/__init__.py",

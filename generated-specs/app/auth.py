@@ -51,6 +51,13 @@ def sign_jwt(claims: Dict[str, Any], secret: str) -> str:
     return f"{head}.{body}.{sig}"
 
 
+def claims_from_authorization(authorization: Optional[str], secret: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """Claims of the validated bearer token of a request, else None."""
+    if not authorization or not authorization.lower().startswith("bearer "):
+        return None
+    return verify_jwt(authorization[7:].strip(), os.environ.get("JWT_SECRET", "") if secret is None else secret)
+
+
 def tenant_from_authorization(authorization: Optional[str], secret: Optional[str] = None) -> Optional[str]:
     """Tenant of a request: the TENANT_CLAIM of its validated bearer token, else None."""
     if not authorization or not authorization.lower().startswith("bearer "):

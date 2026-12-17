@@ -17,6 +17,7 @@ GENERATED_MODULES = [
     "app.runtime",
     "app.runtime.broker",
     "app.runtime.command_service",
+    "app.runtime.contract",
     "app.runtime.inbox_consumer",
     "app.runtime.otel",
     "app.runtime.outbox_relay",

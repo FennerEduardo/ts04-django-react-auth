@@ -1,4 +1,5 @@
 """HTTP contract of the application layer against PostgreSQL (needs DATABASE_URL)."""
+import json
 import os
 import uuid
 
@@ -11,6 +12,11 @@ from app.runtime.schema import migrate
 pytestmark = pytest.mark.integration
 SECRET = "integration-test-secret-with-32-chars!"
 DSN = os.environ.get("DATABASE_URL", "")
+ACCESS = json.loads("{\"roles\":[],\"permissions\":[]}")
+BODY = json.loads("{}")
+# The first command's contract: a required field (422 without it) and whether it needs a role or permission (403).
+REQUIRED = None
+GUARDED = False
 
 
 @pytest.fixture
@@ -30,11 +36,11 @@ def test_runs_a_command_into_the_outbox_for_the_token_tenant_idempotently(client
     migrate(DSN)
     tenant = f"tenant-{uuid.uuid4()}"
     aggregate_id = str(uuid.uuid4())
-    headers = {"authorization": f"Bearer {sign_jwt({TENANT_CLAIM: tenant}, SECRET)}", "idempotency-key": str(uuid.uuid4()), "x-tenant-id": "someone-else"}
+    headers = {"authorization": f"Bearer {sign_jwt({TENANT_CLAIM: tenant, 'sub': 'u1', **ACCESS}, SECRET)}", "idempotency-key": str(uuid.uuid4()), "x-tenant-id": "someone-else"}
     url = f"/api/v1/autenticacion-jwt-y-serializacion-transaccional-en-django-rest-framework/{aggregate_id}/process_autenticacion_jwt_y_serializacion_transaccional_en_django_rest_framework"
-    first = client.post(url, {}, content_type="application/json", **{f"HTTP_{k.upper().replace('-', '_')}": v for k, v in headers.items()})
+    first = client.post(url, BODY, content_type="application/json", **{f"HTTP_{k.upper().replace('-', '_')}": v for k, v in headers.items()})
     assert first.status_code == 202
-    replay = client.post(url, {}, content_type="application/json", **{f"HTTP_{k.upper().replace('-', '_')}": v for k, v in headers.items()})
+    replay = client.post(url, BODY, content_type="application/json", **{f"HTTP_{k.upper().replace('-', '_')}": v for k, v in headers.items()})
     assert replay.status_code == 200
     assert replay.json()["status"] == "replayed"
     with psycopg.connect(DSN) as conn:
@@ -45,4 +51,4 @@ def test_runs_a_command_into_the_outbox_for_the_token_tenant_idempotently(client
 def test_rejects_a_request_with_only_x_tenant_id(client):
     url = f"/api/v1/autenticacion-jwt-y-serializacion-transaccional-en-django-rest-framework/{uuid.uuid4()}/process_autenticacion_jwt_y_serializacion_transaccional_en_django_rest_framework"
     headers = {"x-tenant-id": "acme"}
-    assert (client.post(url, {}, content_type="application/json", **{f"HTTP_{k.upper().replace('-', '_')}": v for k, v in headers.items()})).status_code == 401
+    assert (client.post(url, BODY, content_type="application/json", **{f"HTTP_{k.upper().replace('-', '_')}": v for k, v in headers.items()})).status_code == 401

@@ -10,11 +10,12 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
-from app.auth import tenant_from_authorization
+from app.auth import claims_from_authorization, tenant_from_authorization
 from app.domain import DomainValidationError, UnknownCommandError
 from app.runtime.command_service import CommandService
+from app.runtime.contract import Caller, ForbiddenError, NotFoundError, PayloadValidationError, check_command
 
-STATUS = {"created": 202, "replayed": 200, "in-progress": 409}
+STATUS = {"created": 202, "replayed": 200, "in-progress": 409, "key-reused": 422}
 
 
 @lru_cache
@@ -25,6 +26,18 @@ def command_service() -> CommandService:
 @require_GET
 def health(request):
     return JsonResponse({"status": "ok"})
+
+
+def _claim_list(claims, name):
+    value = claims.get(name) or []
+    return [str(v) for v in value] if isinstance(value, list) else str(value).replace(",", " ").split()
+
+
+def _caller(authorization) -> Caller:
+    """The subject, roles and permissions of the validated token (the features with @owner give what a caller creates
+    to its sub; the contract's roles and permissions decide who runs a command)."""
+    claims = claims_from_authorization(authorization) or {}
+    return Caller(subject=claims.get("sub") or None, roles=_claim_list(claims, "roles"), permissions=_claim_list(claims, "permissions"))
 
 
 # ghk:implements AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFramework
@@ -41,12 +54,37 @@ def execute(request, aggregate_id: str, command: str, aggregate_type: str = "Aut
             payload = json.loads(request.body)
         except ValueError:
             return JsonResponse({"detail": "The body must be a JSON object"}, status=400)
+    payload = payload if isinstance(payload, dict) else {}
+    caller = _caller(request.headers.get("Authorization"))
     try:
-        result = command_service().handle(tenant, aggregate_id, command, payload if isinstance(payload, dict) else {},
+        # The contract of the command (UL-01): it exists (404), the caller may run it (403), the payload meets its rules (422).
+        check_command(aggregate_type, command, payload, caller)
+        result = command_service().handle(tenant, aggregate_id, command, payload,
                                           request.headers.get("Idempotency-Key"), request.headers.get("traceparent"),
-                                          aggregate_type=aggregate_type)
+                                          aggregate_type=aggregate_type, caller=caller)
+    except PayloadValidationError as err:
+        return JsonResponse({"detail": str(err), "errors": err.errors}, status=422)
     except UnknownCommandError as err:
         return JsonResponse({"detail": str(err)}, status=404)
+    except NotFoundError as err:
+        # Another owner's aggregate (BOLA): not found, so its existence is not revealed.
+        return JsonResponse({"detail": str(err)}, status=404)
+    except ForbiddenError as err:
+        return JsonResponse({"detail": str(err)}, status=403)
     except DomainValidationError as err:
         return JsonResponse({"detail": str(err)}, status=422)
     return JsonResponse(asdict(result), status=STATUS.get(result.status, 200))
+
+
+@require_GET
+def read(request, aggregate_id: str, aggregate_type: str = "AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFramework"):
+    """GET /api/v1/autenticacion-jwt-y-serializacion-transaccional-en-django-rest-framework/<id>: the fields the commands wrote, with id, state and version."""
+    authorization = request.headers.get("Authorization")
+    tenant = tenant_from_authorization(authorization)
+    if tenant is None:
+        return JsonResponse({"detail": "A valid bearer token with a tenant is required"}, status=401)
+    item = command_service().get(tenant, aggregate_type, aggregate_id, _caller(authorization))
+    if item is None:
+        # Missing, another tenant's or (BOLA) another owner's: not found.
+        return JsonResponse({"detail": f"{aggregate_type} {aggregate_id} was not found"}, status=404)
+    return JsonResponse(item)

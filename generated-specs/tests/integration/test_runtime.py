@@ -116,6 +116,14 @@ def test_it2_concurrent_idempotent_requests(schema):
     assert all((r.event_type, r.version) == (EVENT, 1) for r in results)
 
 
+def test_it2b_same_key_with_another_body_is_refused(schema):
+    service = CommandService(DATABASE_URL, schema)
+    service.handle("t1", "agg-r", COMMAND, {"ghk_probe": "first body"}, idempotency_key="key-r")
+    assert service.handle("t1", "agg-r", COMMAND, {"ghk_probe": "first body"}, idempotency_key="key-r").status == "replayed"
+    assert service.handle("t1", "agg-r", COMMAND, {"ghk_probe": "another body"}, idempotency_key="key-r").status == "key-reused"
+    assert count(schema, "ghk_outbox", "aggregate_id = %s", ("agg-r",)) == 1
+
+
 def test_it3_concurrent_relays_publish_exactly_once(broker, schema, t):
     service = CommandService(DATABASE_URL, schema)
     for i in range(20):

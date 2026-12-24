@@ -7,7 +7,7 @@ from app.domain import DomainValidationError, UnknownCommandError
 from app.runtime.contract import CONTRACTS, Caller, ForbiddenError, PayloadValidationError, authorize, check_command, field_errors, money
 
 OP = {"fields": [
-    {"name": "amount", "rules": ["required", "money"]},
+    {"name": "amount", "rules": ["required", "money", "unsigned"]},
     {"name": "currency", "rules": ["required", "currency"]},
     {"name": "email", "rules": ["email"]},
     {"name": "id", "rules": ["uuid"]},
@@ -29,6 +29,7 @@ def test_a_valid_payload_has_no_errors():
 def test_every_broken_field_is_listed():
     assert rules_of({"currency": "usd", "email": "x", "id": "1", "count": 0, "kind": "c", "on": "someday"}) == [
         ("amount", "required"), ("count", "min"), ("currency", "currency"), ("email", "email"), ("id", "uuid"), ("kind", "enum"), ("on", "date")]
+    assert rules_of({"amount": "-5.00", "currency": "USD"}) == [("amount", "unsigned")]
     assert rules_of({"amount": "10.5", "currency": "JPY", "count": 2.5}) == [("amount", "money"), ("count", "integer")]
     assert rules_of({"amount": 10, "currency": "USD", "count": True}) == [("amount", "money"), ("count", "integer"), ("count", "min")]
     assert field_errors(OP, {"currency": "USD"})[0]["message"] == "amount is required"

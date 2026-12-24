@@ -16,7 +16,7 @@ from app.domain import DomainValidationError, UnknownCommandError
 CONTRACTS: Dict[str, Any] = json.loads("{\"AutenticacionJwtYSerializacionTransaccionalEnDjangoRestFramework\":{\"fields\":[],\"commands\":{\"process_autenticacion_jwt_y_serializacion_transaccional_en_django_rest_framework\":{\"fields\":[],\"roles\":[],\"permissions\":[],\"deletes\":false}},\"list\":{\"roles\":[],\"permissions\":[],\"public\":false},\"get\":{\"roles\":[],\"permissions\":[],\"public\":false},\"grants\":{},\"owner\":null,\"queries\":{},\"schedules\":[]}}")
 
 CURRENCY_SCALES: Dict[str, int] = {"BIF":0,"CLP":0,"DJF":0,"GNF":0,"ISK":0,"JPY":0,"KMF":0,"KRW":0,"PYG":0,"RWF":0,"UGX":0,"UYI":0,"VND":0,"VUV":0,"XAF":0,"XOF":0,"XPF":0,"BHD":3,"IQD":3,"JOD":3,"KWD":3,"LYD":3,"OMR":3,"TND":3,"CLF":4,"UYW":4}
-CURRENCY_FIELDS: List[str] = ["currency","moneda","currency_code"]
+CURRENCY_FIELDS: List[str] = ["currency","moneda","divisa","currency_code","currencyCode","Currency","Moneda","Divisa","CurrencyCode"]
 EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.IGNORECASE)
 MONEY = re.compile(r"^-?\d{1,18}(\.\d+)?$")
@@ -143,6 +143,8 @@ def field_errors(op: Optional[Dict[str, Any]], payload: Dict[str, Any]) -> List[
                 scale = scale_of(payload)
                 if not (isinstance(v, str) and MONEY.match(v) and len(v.partition(".")[2]) <= scale):
                     fail(kind, f'must be an amount as text with at most {scale} decimals, e.g. "1250.00"')
+            elif kind == "unsigned" and str(v).strip().startswith("-"):
+                fail(kind, "must not be negative")
             elif kind == "currency" and not (isinstance(v, str) and CURRENCY.match(v)):
                 fail(kind, 'must be an ISO 4217 currency code, e.g. "COP"')
     return errors

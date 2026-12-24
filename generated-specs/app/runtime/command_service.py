@@ -46,7 +46,7 @@ def body_fingerprint(payload: Dict[str, Any]) -> str:
 
 
 # Fields never kept in the read model (validated, never stored: a password, a reset token).
-SECRET = re.compile("^(password|password_confirmation|current_password|new_password|passwd|secret|token|api_key|apikey)$", re.IGNORECASE)
+SECRET = re.compile("^(password|password_?confirmation|current_?password|new_?password|passwd|secret|token|api_?key)$", re.IGNORECASE)
 
 # Authorization by object (OWASP API1, BOLA): the field that names the owner of each aggregate type with @owner.
 OWNERS: Dict[str, str] = {}

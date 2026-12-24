@@ -1,21 +1,38 @@
 name: django-react-auth
 
 services:
-  # Host Environment SDK Isolation Sandbox
+  # The service, built from its Dockerfile. The default secrets are for this machine only: set yours in .env.
   app:
-    image: python:3.14-slim
+    build: .
     container_name: django-react-auth-app
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-dev_user}:${POSTGRES_PASSWORD:-dev_password}@postgresql:5432/${POSTGRES_DB:-django-react-auth_db}
+      - JWT_SECRET=${JWT_SECRET:-local-development-only-secret-32-chars}
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-local-development-only-secret-of-more-than-50-characters}
+      - DJANGO_ALLOWED_HOSTS=${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgresql:
+        condition: service_healthy
+
+  # The toolchain of the stack, for builds and tests without installing it: docker compose run --rm sdk <command>
+  sdk:
+    image: python:3.14-slim
+    profiles: ["tools"]
     volumes:
       - .:/app
     working_dir: /app
     environment:
       - APP_ENV=development
       - DJANGO_DEBUG=true
-      - DATABASE_URL=${DATABASE_URL:-postgresql://dev_user:dev_password@postgresql:5432/django-react-auth_db}
-    ports:
-      - "8000:8000"
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-dev_user}:${POSTGRES_PASSWORD:-dev_password}@postgresql:5432/${POSTGRES_DB:-django-react-auth_db}
+      - JWT_SECRET=${JWT_SECRET:-local-development-only-secret-32-chars}
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-local-development-only-secret-of-more-than-50-characters}
+      - DJANGO_ALLOWED_HOSTS=${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
     depends_on:
-      - postgresql
+      postgresql:
+        condition: service_healthy
 
   # Database Service (postgresql)
   postgresql:
@@ -26,6 +43,12 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-django-react-auth_db}
       POSTGRES_USER: ${POSTGRES_USER:-dev_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev_password}
+    healthcheck:
+      # Over TCP: while a new volume is initialised the server answers on its socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
     ports:
       - "5432:5432"
     volumes:
